@@ -1,5 +1,6 @@
 import Map from './components/Map'
 import { useState, useEffect } from 'react'
+import Loader from './components/Loader'
 
 function App() {
   const [eventData, setEventData] = useState([])
@@ -7,29 +8,26 @@ function App() {
 
   useEffect(() => {
     const fetchEvents = async () => {
-      // setLoading(true)
+      setLoading(true)
       const res = await fetch('https://eonet.gsfc.nasa.gov/api/v2.1/events')
       const { events } = await res.json()
 
-      setEventData(events)
-      // setLoading(false)
-      // console.log(events)
+      setEventData(events) // this is async
+      setLoading(false)
     }
-    fetchEvents() 
-    .then(()=>{
-      console.log(eventData);
-    })
-    .catch(err=>console.error(err))
-  }, [])
+
+    fetchEvents().catch(err => console.error(err))
+  }, [])  // runs once on mount
 
   // useEffect(() => {
-  //   console.log(eventData);
-  // }, [eventData])
-
+  //   if (eventData.length > 0) {
+  //     console.log("Fetched Events:", eventData)
+  //   }
+  // }, [eventData])  // runs when eventData changes
 
   return (
     <div>
-      <Map/>
+      {!loading ? <Map eventData={eventData}/> : <Loader/>}
     </div>
   );
 }
